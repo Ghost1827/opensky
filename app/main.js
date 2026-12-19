@@ -1299,6 +1299,19 @@ function mark(s) {
 let pointing = false,
   pointerTimer,
   unseen;
+function configureOverlayCapture() {
+  if (process.platform !== "win32") return;
+  // Streamed marks must stay out of both the observation and target checks.
+  overlay.setContentProtection(!streamOverlays);
+  const needed =
+    streamOverlays || !driver.leftOut(overlay.getNativeWindowHandle());
+  overlay.setContentProtection(false);
+  unseen = new Unseen({
+    win: overlay,
+    needed,
+    showing: () => (streamOverlays ? overlay.isVisible() : pointing),
+  });
+}
 async function showPointer({ x, y }) {
   if (!overlay || overlay.isDestroyed()) return;
   clearTimeout(pointerTimer);
@@ -2365,14 +2378,7 @@ else
       ...primary().bounds,
     });
     overlay.setIgnoreMouseEvents(true);
-    if (process.platform === "win32") {
-      // A streamed pointer must fade during Opensky's own target checks.
-      overlay.setContentProtection(!streamOverlays);
-      const needed =
-        streamOverlays || !driver.leftOut(overlay.getNativeWindowHandle());
-      overlay.setContentProtection(false);
-      unseen = new Unseen({ win: overlay, needed, showing: () => pointing });
-    }
+    configureOverlayCapture();
     bar = windowFor("bar", {
       ...compact,
       ...(mac ? { type: "panel" } : type),
