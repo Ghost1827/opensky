@@ -192,6 +192,10 @@ const relaunch =
   !process.argv.some((arg) => arg.startsWith("--ozone-platform="));
 const providerEnv = relaunch ? {} : takeProviderEnvironment(process.env);
 const mac = process.platform === "darwin";
+// Only an explicit Windows launch can opt in. A second instance, a renderer
+// or a model request must never change which windows a recorder can see.
+const streamOverlays =
+  process.platform === "win32" && process.argv.includes("--stream-overlays");
 let bar,
   overlay,
   presence,
@@ -335,6 +339,7 @@ const guard = new Guard({
     try {
       allowed = await approve(proposal, tr, {
         locale,
+        streamOverlays,
         display: shared(),
         anchor: driver.gnome ? undefined : layout.anchor(),
         globalKeys: !driver.gnome,
@@ -344,6 +349,8 @@ const guard = new Guard({
         },
         onStop: () => stop(),
         onVisible: (visible) => {
+          // Don't reuse a video frame containing the question after it closes.
+          if (visible && streamOverlays) ui("releaseDisplay");
           ui("review", visible);
           visibility.review(visible);
         },
@@ -1298,7 +1305,7 @@ async function showPointer({ x, y }) {
   clearTimeout(clearMarks);
   if (!overlay.isVisible()) overlay.setBounds(shared().bounds);
   pointing = true;
-  overlay.setContentProtection(true);
+  overlay.setContentProtection(!streamOverlays);
   overlay.showInactive();
   const slow = !!config.slow;
   overlay.webContents.send("mark", { action: "pointer", x, y, slow });
@@ -1860,11 +1867,9 @@ function connect() {
         hands: guard.hands(),
         frame: await media("frame"),
       };
-      if (token === epoch && (background !== true || working))
-        guard.saw(frame, hands);
-      return token === epoch && count === reviewCount() && !reviewing()
-        ? frame
-        : "";
+      if (token !== epoch || count !== reviewCount() || reviewing()) return "";
+      if (background !== true || working) guard.saw(frame, hands);
+      return frame;
     },
     arm,
   }));
@@ -2361,8 +2366,10 @@ else
     });
     overlay.setIgnoreMouseEvents(true);
     if (process.platform === "win32") {
-      overlay.setContentProtection(true);
-      const needed = !driver.leftOut(overlay.getNativeWindowHandle());
+      // A streamed pointer must fade during Opensky's own target checks.
+      overlay.setContentProtection(!streamOverlays);
+      const needed =
+        streamOverlays || !driver.leftOut(overlay.getNativeWindowHandle());
       overlay.setContentProtection(false);
       unseen = new Unseen({ win: overlay, needed, showing: () => pointing });
     }

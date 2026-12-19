@@ -560,6 +560,8 @@ This is how Opensky earns trust. It doesn’t ask about every click, because peo
 | **Every click and keystroke** | Asks before nearly everything. Good for anything sensitive |
 | **Never** | Doesn’t ask. Opensky explains the risk first |
 
+**Windows streaming.** With Sunshine and Moonlight you may see “Waiting for you” without the question. On a trusted connection, quit Opensky and start it with `--stream-overlays`. The same question, its picture and the pointer can then appear in streams and recordings. The pointer briefly fades when Opensky checks the screen. This choice lasts until you quit and doesn't change which steps need approval.
+
 ### Rules
 
 | Rule | What must stay true |
