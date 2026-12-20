@@ -107,6 +107,8 @@ The same sheet with a heading, one or two sentences and two buttons. For anythin
 
 `.long` · see `bar-reply`, `bar-long`
 
+Once the reply is complete and Opensky is idle, a 30 px **Close** button stays in the bar above the scrolling text. It clears the reply and hides the bar in one click.
+
 `label` at 1.45 line height. Bold only for the answer itself. Lists and paragraphs are 10 apart. Grows to 262 high, then scrolls. If the answer is about something visible, ring it on the screen at the same time. Text can be selected and copied. Links open in the browser after showing where they go.
 
 ## Settings page

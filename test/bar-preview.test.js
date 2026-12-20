@@ -268,6 +268,43 @@ test("a reply is shown as text, with only bold, lists and web addresses formatte
   assert.deepEqual([...last.children], ["http://example.com"]);
 });
 
+test("Close clears a finished reply and hides the bar in one click", async () => {
+  const { get, ui, sent, submit, text } = loadBar();
+  await ui("end", { kind: "reply", text: "Over budget." });
+  const close = get("close-reply");
+  assert.equal(close.hidden, false);
+  assert.equal(close.title, "Close");
+  assert.equal(get("prompt").placeholder, "Ask a follow-up…");
+  close.onclick();
+  assert.equal(get("sheet").hidden, true);
+  assert.equal(text("sheet"), "");
+  assert.equal(close.hidden, true);
+  assert.deepEqual(sent, [["hide"]]);
+  await ui("opened");
+  get("prompt").value = "How much is left?";
+  await submit();
+  assert.deepEqual(sent, [["hide"], ["command", "How much is left?"]]);
+});
+
+test("reply Close never takes the place of Stop or dismisses a review", async () => {
+  const { get, ui, sent } = loadBar();
+  const close = get("close-reply");
+  await ui("busy", true);
+  await ui("answering", "Over");
+  assert.equal(close.hidden, true);
+  await ui("end", { kind: "reply", text: "Over budget." });
+  assert.equal(close.hidden, true);
+  assert.equal(get("stop").hidden, false);
+  await ui("busy", false);
+  assert.equal(close.hidden, false);
+  await ui("busy", true);
+  await ui("review", true);
+  assert.equal(close.hidden, true);
+  close.onclick();
+  assert.equal(get("stop").hidden, false);
+  assert.deepEqual(sent, []);
+});
+
 test("download progress doesn't cover a reply or come back after it is closed", async () => {
   const { get, ui, text } = loadBar();
   const update = (percent) =>

@@ -888,6 +888,11 @@ app
     );
     await until(() => !bar.isVisible(), "Esc to close the reply, then hide");
     secondLaunch([], false);
+    await run('finish({ kind: "reply", text: "Over budget." })');
+    await check('$("close-reply").offsetWidth >= 30 && $("stop").hidden');
+    await run('$("close-reply").click()');
+    await until(() => !bar.isVisible(), "Close to hide the reply and bar");
+    secondLaunch([], false);
     await check(
       '$("sheet").hidden && innerWidth === 240 && innerHeight === 42',
     );

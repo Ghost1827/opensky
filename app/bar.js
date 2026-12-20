@@ -1,7 +1,9 @@
 const $ = (id) => document.getElementById(id);
 const input = $("prompt");
 const panel = $("bar");
+const closeReply = $("close-reply");
 const wave = new Wave($("wave"));
+closeReply.append(draw("close"));
 $("go").append(draw("mic"));
 $("stop").append(draw("stop"));
 
@@ -87,10 +89,13 @@ function refresh() {
   panel.classList.toggle("listening", mode === "listening");
   panel.classList.toggle("heard", mode === "listening" && !!said);
   input.hidden = !idle;
-  input.placeholder =
-    !$("sheet").hidden && $("sheet").dataset.kind === "reply"
-      ? tr("Ask a follow-up…")
-      : hint || tr("Ask Opensky…");
+  const hasReply = !$("sheet").hidden && $("sheet").dataset.kind === "reply";
+  input.placeholder = hasReply
+    ? tr("Ask a follow-up…")
+    : hint || tr("Ask Opensky…");
+  closeReply.hidden = !hasReply || !idle || running;
+  closeReply.title = tr("Close");
+  closeReply.setAttribute("aria-label", closeReply.title);
   $("words").hidden = idle || (mode === "listening" && !said);
   $("words").textContent = said;
   $("rec").hidden = !recording;
@@ -461,6 +466,12 @@ function typeInstead(e) {
   refresh();
   input.focus();
 }
+closeReply.onclick = () => {
+  if (closeReply.hidden) return;
+  closeSheet();
+  refresh();
+  sky.send("hide");
+};
 $("stop").onclick = () => sky.send("stop");
 $("carry").onclick = () => sky.send("next", "carry");
 document.onkeydown = (e) => {
