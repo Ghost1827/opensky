@@ -514,7 +514,7 @@ On a Mac or Windows with multiple displays, choose **Settings → More → Scree
 | **SEE-4** | Pictures for the AI are never saved to disk by Opensky. |
 | **SEE-5** | While a question is open, no new picture goes to the AI. |
 | **SEE-6** | Opensky’s own pointer isn’t in the pictures. With Windows streaming enabled, internal screenshots also exclude labels, boxes, lines and numbered marks, including marks that appear during capture. Overlapping captures keep them excluded until the last one finishes. Screen recordings retain the marks. |
-| **SEE-7** | Opensky can read the names of visible buttons in the target window on the shared screen. The names stay on your computer unless you turn on **Share button names**. Which box has the keyboard, where it is and whether a control is checked, selected or expanded stay on your computer even with sharing on. It never reads what’s inside text or password fields. |
+| **SEE-7** | Opensky can read the names of visible buttons in the target window on the shared screen. The names stay on your computer unless you turn on **Share button names**. Which box has the keyboard, where it is and whether a control is checked, selected or expanded stay on your computer even with sharing on. Opensky never reads what’s inside text or password fields. |
 | **SEE-8** | A close-up is a read-only step. Up to three per request, each between 1% and 50% of each display dimension. Only the crop goes to the same connection for that step. No extra labels, files or clipboard writes. |
 | **SEE-9** | The full image used for safety checks and the crop come from one capture. Map the next point back to the shared screen, check the target and ask as usual. No input if the display changes or the point falls outside the crop. |
 

@@ -55,7 +55,8 @@ function desktop({ platform = "win32", argv = ["--stream-overlays"] } = {}) {
     readFileSync(filename, "utf8") +
       `
     config = { reviewMode: "never" };
-    bar = { isDestroyed: () => false };
+    const webContents = { mainFrame: {} };
+    bar = { isDestroyed: () => false, webContents };
     overlay = {
       isDestroyed: () => false, isVisible: () => state.visible,
       setContentProtection(value) { state.protected = value; },
@@ -71,7 +72,8 @@ function desktop({ platform = "win32", argv = ["--stream-overlays"] } = {}) {
       state.onMedia?.(data);
       const frame = state.screen + (state.visible && state.opacity ? "+overlay" : "");
       state.reads.push(frame);
-      queueMicrotask(() => ipcMain.emit("result", {}, data.id, frame));
+      const event = { sender: webContents, senderFrame: webContents.mainFrame };
+      queueMicrotask(() => ipcMain.emit("result", event, data.id, frame));
     };
     configureOverlayCapture();
     return { mark, showPointer, clearOverlay, media, guard, cancel };`,
