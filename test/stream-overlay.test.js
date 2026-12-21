@@ -4,7 +4,7 @@ const { readFileSync } = require("node:fs");
 const { createRequire } = require("node:module");
 const { compileFunction } = require("node:vm");
 const { EventEmitter } = require("node:events");
-const { Pointer, Unseen } = require("../app/pointer");
+const { Pointer, Unseen, gridPoint } = require("../app/pointer");
 
 // Run the opt-in streaming path on a synthetic screen so Opensky's marks
 // cannot masquerade as target changes. No real desktop or provider is used.
@@ -24,12 +24,12 @@ function desktop({ platform = "win32", argv = ["--stream-overlays"] } = {}) {
       app: { requestSingleInstanceLock: () => false, quit() {}, on() {} },
       ipcMain,
       screen: {
-        getPrimaryDisplay: () => ({ bounds }),
+        getPrimaryDisplay: () => ({ bounds, scaleFactor: 1 }),
         dipToScreenRect: (_, rect) => rect,
         getCursorScreenPoint: () => ({ x: 500, y: 500 }),
       },
     },
-    "./native": { leftOut: () => true },
+    "./native": { leftOut: () => true, monitorPixels: (bounds) => bounds },
     "./updates": { Updates: class {} },
     "./controls/platform": {
       platformAccess: () => ({ close() {}, run: async () => null }),
@@ -41,6 +41,7 @@ function desktop({ platform = "win32", argv = ["--stream-overlays"] } = {}) {
     },
     "./pointer": {
       Pointer,
+      gridPoint,
       Unseen: class extends Unseen {
         constructor(options) {
           super({ ...options, delay: async () => state.onDelay?.() });
